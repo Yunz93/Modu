@@ -238,6 +238,7 @@ async fn export_file(name: String, contents: String, extension: String) -> Resul
         .write_all(contents.as_bytes())
         .and_then(|_| output.sync_all())
         .map_err(|_| "备份写入失败，目标文件未替换。")?;
+    drop(output);
     std::fs::rename(tmp, file.path()).map_err(|_| "无法保存备份，请换一个位置。")?;
     Ok(true)
 }

@@ -2,6 +2,10 @@
 
 Modu checks the [latest GitHub release manifest](https://github.com/Yunz93/Modu/releases/latest/download/latest.json). The desktop app verifies the update archive against the public key in `src-tauri/tauri.conf.json` and checks that the signed version matches the announced release. Before installation, Modu saves the reading session and backs up the library.
 
+## Windows CI builds
+
+The Checks workflow publishes a `Modu-Windows-x64` artifact after the unsigned NSIS installer passes installation, WebView2 startup, preference persistence, and uninstallation on the Windows runner. The artifact contains the installer and its SHA-256 digest. Windows builds currently use manual installation and show the current version in Settings → About & updates.
+
 ## Build and verify a release
 
 Use a protected signing key outside the repository. Set `TAURI_SIGNING_PRIVATE_KEY_PATH` to its path or supply it through Tauri's signing environment variables. The key must match the public key in the app. Forks need their own key pair and release endpoint.

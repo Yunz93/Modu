@@ -243,6 +243,8 @@ const english: Record<string, string> = {
   "正在保留原库并恢复…": "Preserving and restoring library…",
   "保留原库并恢复": "Preserve and restore",
   "正在检查更新…": "Checking for updates…",
+  "正在读取版本信息…": "Reading version information…",
+  "此平台暂不支持应用内更新。": "In-app updates are unavailable on this platform.",
   "墨牍 {0} 有新版本可用。": "Modu {0} is available.",
   "当前已是最新版本。": "You're up to date.",
   "正在下载，仍可继续阅读。": "Downloading update. You can keep reading.",
