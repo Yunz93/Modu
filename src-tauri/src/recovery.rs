@@ -5,7 +5,14 @@ fn error(e: impl std::fmt::Display) -> String {
 }
 fn sync_copy(from: &Path, to: &Path) -> Result<(), String> {
     let mut source = fs::File::open(from).map_err(error)?;
-    let mut destination = fs::File::create_new(to).map_err(error)?;
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut destination = options.open(to).map_err(error)?;
     std::io::copy(&mut source, &mut destination).map_err(error)?;
     destination.sync_all().map_err(error)
 }

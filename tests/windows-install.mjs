@@ -9,6 +9,7 @@ import { setTimeout as delay } from "node:timers/promises";
 assert.equal(process.platform, "win32");
 assert.equal(process.arch, "x64");
 assert.equal(process.env.GITHUB_ACTIONS, "true", "Run on a disposable Windows CI runner");
+assert.equal(process.env.RUNNER_ENVIRONMENT, "github-hosted", "Installer tests require a GitHub-hosted runner");
 const installer = resolve(process.argv[2]);
 const root = mkdtempSync(join(process.env.RUNNER_TEMP, "modu-install-"));
 const installDir = join(root, "app");
