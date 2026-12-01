@@ -1650,30 +1650,12 @@ button:disabled {
 .update-auto input {
   accent-color: var(--accent);
 }
-.update-auto span {
-  margin-left: auto;
-  font-size: calc(12px + var(--ui-size-offset, 0px));
-  color: var(--muted);
-}
-.update-status-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  margin: 20px 0;
-}
 .update-status {
-  flex: 1 1 200px;
-  min-width: 0;
+  margin-top: 20px;
   font-size: calc(14px + var(--ui-size-offset, 0px));
   line-height: 1.7;
 }
-.update-check {
-  margin-left: auto;
-  border: 1px solid var(--line);
-  padding-inline: 12px;
-}
+.update-status p { margin: 0; }
 .update-status small {
   color: var(--muted);
   font-size: calc(12px + var(--ui-size-offset, 0px));
@@ -1709,15 +1691,9 @@ button:disabled {
 }
 .update-actions {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-  margin: 22px 0;
-}
-.update-actions button {
+  flex-wrap: wrap;
   gap: 8px;
-  min-height: 40px;
-  padding: 10px 14px;
+  margin: 12px 0;
 }
 .update-release-link,
 .skip-version {
@@ -1887,17 +1863,25 @@ body:has(.desktop-frame) .settings-dialog {
 }
 .settings-row small { display: block; margin-top: 4px; }
 .settings-row select,
-.settings-row > button {
-  flex: none;
-  border: 1px solid var(--line);
+.settings-row > button,
+.update-actions > button {
+  border: 1px solid transparent;
   border-radius: var(--radius-small);
   padding: 7px 10px;
   min-height: 34px;
+  font-size: calc(14px + var(--ui-size-offset, 0px));
+}
+.settings-row select,
+.settings-row > button,
+.update-actions > .quiet-button {
+  flex: none;
+  border-color: var(--line);
   background: var(--surface);
   color: var(--ink);
-  font: inherit;
 }
-.settings-row > button:hover { background: var(--selected); }
+.settings-row select { font: inherit; }
+.settings-row > button:hover,
+.update-actions > .quiet-button:not(:disabled):hover { background: var(--selected); }
 .settings-row input { accent-color: var(--accent); }
 .settings-storage { padding: 8px 0; }
 .settings-storage p { overflow-wrap: anywhere; margin: 6px 0; }
@@ -1905,7 +1889,6 @@ body:has(.desktop-frame) .settings-dialog {
 .settings-archived h3 { font-size: calc(15px + var(--ui-size-offset, 0px)); }
 .settings-shortcuts { margin-top: 20px; }
 .settings-pane .app-version { margin-top: 0; padding: 14px 0; }
-.settings-pane .update-actions { flex-wrap: wrap; }
 .settings-pane:focus-visible { outline-offset: -3px; }
 @media (max-width: 620px) {
   .settings-dialog { width: calc(100vw - 18px); height: calc(100dvh - 18px); }

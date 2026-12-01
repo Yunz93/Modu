@@ -21,6 +21,12 @@ type Update = {
   notes: string;
   date: string | null;
 };
+type UpdateStatus = {
+  currentVersion: string;
+  releasesUrl: string;
+  platform: string;
+  supported: boolean;
+};
 type Phase =
   | "idle"
   | "checking"
@@ -52,7 +58,8 @@ export function useUpdateCenter(props: Props) {
   const t = translate[locale];
   const latest = useRef(props);
   latest.current = props;
-  const [version, setVersion] = useState("");
+  const [status, setStatus] = useState<UpdateStatus | null>(null);
+  const supported = status?.supported === true;
   const [update, setUpdate] = useState<Update | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [message, setMessage] = useState("");
@@ -68,7 +75,7 @@ export function useUpdateCenter(props: Props) {
     setMessage(reason instanceof Error ? reason.message : String(reason));
   };
   const check = async (silent = false) => {
-    if (active.current) return;
+    if (!supported || active.current) return;
     active.current = true;
     const epoch = ++generation.current;
     if (!silent) {
@@ -99,15 +106,15 @@ export function useUpdateCenter(props: Props) {
   };
   useEffect(() => {
     if (!props.enabled) return;
-    void invoke<{ currentVersion: string }>("app_update_status")
-      .then((status) => setVersion(status.currentVersion))
+    void invoke<UpdateStatus>("app_update_status")
+      .then(setStatus)
       .catch(report);
   }, [props.enabled]);
   useEffect(() => {
-    if (!props.enabled || !autoCheck) return;
+    if (!props.enabled || !supported || !autoCheck) return;
     const timer = setTimeout(() => void check(true), 1800);
     return () => clearTimeout(timer);
-  }, [props.enabled, autoCheck]);
+  }, [props.enabled, supported, autoCheck]);
   useEffect(() => {
     if (!props.enabled) return;
     return () => {
@@ -189,9 +196,9 @@ export function useUpdateCenter(props: Props) {
     <div className="update-panel" data-update-dialog aria-busy={locked}>
       <div className="app-version">
         <strong>{t("墨牍")}</strong>
-        <span>{t("版本 {0}", [version || "…"])} · Apple Silicon</span>
+        <span>{t("版本 {0}", [status?.currentVersion ?? "…"])}{status && ` · ${status.platform}`}</span>
       </div>
-      <label className="update-auto">
+      {supported && <label className="update-auto">
         <input
           type="checkbox"
           checked={autoCheck}
@@ -202,32 +209,57 @@ export function useUpdateCenter(props: Props) {
             })
           }
         />
-        {t("自动检查更新")}<span>{t("仅提示，不自动安装")}</span>
-      </label>
-      <div className="update-status-row">
-        <div
-          className="update-status"
-          role={phase === "error" ? "alert" : "status"}
-          aria-live="polite"
-        >
-          <p>{t(message || "可随时检查新版本。更新前会保存阅读进度并保留备份。", [update?.version])}</p>
-          {lastChecked && (
-            <small>
-              {t("最近成功检查：{0}", [new Date(lastChecked).toLocaleString(locale)])}
-            </small>
-          )}
-        </div>
-        {!downloading && (
-          <button
-            className="quiet-button update-check"
-            disabled={checking || locked}
-            onClick={() => void check()}
-          >
-            <ArrowClockwiseIcon size={18} />
-            {checking ? t("正在检查…") : t("检查更新")}
-          </button>
+        {t("自动检查更新")}
+      </label>}
+      <div
+        className="update-status"
+        role={phase === "error" ? "alert" : "status"}
+        aria-live="polite"
+      >
+        <p>{t(message || (supported
+          ? "可随时检查新版本。更新前会保存阅读进度并保留备份。"
+          : status ? "此平台暂不支持应用内更新。" : "正在读取版本信息…"), [update?.version])}</p>
+        {supported && lastChecked && (
+          <small>
+            {t("最近成功检查：{0}", [new Date(lastChecked).toLocaleString(locale)])}
+          </small>
         )}
       </div>
+      {supported && (
+        <div className="update-actions">
+          {downloading ? (
+            <>
+              <button className="quiet-button" onClick={() => void cancel()}>
+                {t("取消下载")}
+              </button>
+              <button className="quiet-button" onClick={props.onContinue}>
+                {t("继续阅读")}
+              </button>
+            </>
+          ) : (
+            <>
+              {update && (
+                <button
+                  className="primary-button"
+                  disabled={locked || checking || (phase === "ready" && props.libraryBusy)}
+                  onClick={() => void (phase === "ready" ? install() : download())}
+                >
+                  <DownloadSimpleIcon size={16} aria-hidden="true" />
+                  {label}
+                </button>
+              )}
+              <button
+                className="quiet-button"
+                disabled={checking || locked}
+                onClick={() => void check()}
+              >
+                <ArrowClockwiseIcon size={16} aria-hidden="true" />
+                {checking ? t("正在检查…") : t("检查更新")}
+              </button>
+            </>
+          )}
+        </div>
+      )}
       {update && (
         <section className="release-notes">
           <h3>{t("墨牍")} {update.version}</h3>
@@ -254,29 +286,6 @@ export function useUpdateCenter(props: Props) {
           </p>
         </div>
       )}
-      {(downloading || update) && <div className="update-actions">
-        {downloading ? (
-          <>
-            <button className="quiet-button" onClick={() => void cancel()}>
-              {t("取消下载")}
-            </button>
-            <button className="quiet-button" onClick={props.onContinue}>
-              {t("继续阅读")}
-            </button>
-          </>
-        ) : (
-          <button
-            className="primary-button"
-            disabled={
-              locked || checking || (phase === "ready" && props.libraryBusy)
-            }
-            onClick={() => void (phase === "ready" ? install() : download())}
-          >
-            <DownloadSimpleIcon size={18} />
-            {label}
-          </button>
-        )}
-      </div>}
       {update && phase === "available" && (
         <button
           className="skip-version quiet-button"
@@ -293,7 +302,7 @@ export function useUpdateCenter(props: Props) {
           {t("跳过这个版本")}
         </button>
       )}
-      {props.preferences.skippedUpdateVersion && !locked && (
+      {supported && props.preferences.skippedUpdateVersion && !locked && (
         <button
           className="quiet-button skip-version"
           onClick={() => {
@@ -309,7 +318,7 @@ export function useUpdateCenter(props: Props) {
       )}
       <a
         className="update-release-link quiet-button"
-        href="https://github.com/Yunz93/Modu/releases"
+        href={status?.releasesUrl ?? "https://github.com/Yunz93/Modu/releases"}
         target="_blank"
         rel="noreferrer"
       >

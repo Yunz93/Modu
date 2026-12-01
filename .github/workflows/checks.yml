@@ -1,14 +1,20 @@
 name: Checks
 on:
   push:
-    branches: [main]
+    branches: [main, "codex/**"]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   desktop:
-    runs-on: macos-15
-    timeout-minutes: 20
+    name: Desktop (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,9 +22,43 @@ jobs:
           node-version: 22
           cache: npm
       - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+          cache-on-failure: true
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run test:native
-      - run: npm run build
+      - if: runner.os == 'macOS'
+        run: npm run test:native -- --locked
+      - if: runner.os == 'macOS'
+        run: npm run build
+      - name: Build Windows x64 NSIS installer
+        if: runner.os == 'Windows'
+        run: npm exec -- tauri build --target x86_64-pc-windows-msvc --bundles nsis -- --locked
+      - name: Test Windows native code in the release profile
+        if: runner.os == 'Windows'
+        run: npm run test:native -- --locked --release --target x86_64-pc-windows-msvc --features tauri/custom-protocol
       - run: npm run test:sites
+      - name: Install and exercise the Windows candidate
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $installers = @(Get-ChildItem src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/*-setup.exe)
+          if ($installers.Count -ne 1) { throw "Expected exactly one NSIS installer" }
+          New-Item -ItemType Directory -Path release/windows | Out-Null
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $name = "Modu_${version}_windows_x64-setup.exe"
+          $path = "release/windows/$name"
+          Copy-Item -LiteralPath $installers[0].FullName -Destination $path
+          node tests/windows-install.mjs $path
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $digest = (Get-FileHash -Algorithm SHA256 -LiteralPath $path).Hash.ToLowerInvariant()
+          "$digest  $name" | Set-Content -Encoding ascii release/windows/SHA256SUMS.txt
+      - name: Upload the verified Windows installer
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Modu-Windows-x64
+          path: release/windows/
+          if-no-files-found: error

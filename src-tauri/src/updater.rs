@@ -61,12 +61,23 @@ fn error(e: impl std::fmt::Display) -> String {
 pub struct Status {
     current_version: String,
     releases_url: &'static str,
+    platform: &'static str,
+    supported: bool,
 }
+const UPDATES_SUPPORTED: bool = cfg!(target_os = "macos");
+const UPDATES_UNSUPPORTED: &str = "此平台暂不支持应用内更新。";
+
 #[tauri::command]
 pub fn app_update_status(app: AppHandle) -> Status {
     Status {
         current_version: app.package_info().version.to_string(),
         releases_url: RELEASES_URL,
+        platform: match std::env::consts::OS {
+            "macos" => "Apple Silicon",
+            "windows" => "Windows",
+            other => other,
+        },
+        supported: UPDATES_SUPPORTED,
     }
 }
 
@@ -98,6 +109,9 @@ pub async fn check_app_update(
     app: AppHandle,
     state: tauri::State<'_, AppState>,
 ) -> Result<Option<UpdateInfo>, String> {
+    if !UPDATES_SUPPORTED {
+        return Err(UPDATES_UNSUPPORTED.into());
+    }
     let _busy = acquire(&state.updates)?;
     let mut cancel = state.updates.cancel.subscribe();
     let epoch = *cancel.borrow();
@@ -199,6 +213,9 @@ pub async fn install_app_update(
     id: String,
     revision: i64,
 ) -> Result<(), String> {
+    if !UPDATES_SUPPORTED {
+        return Err(UPDATES_UNSUPPORTED.into());
+    }
     let _busy = acquire(&state.updates)?;
     if state.updates.installing.swap(true, Ordering::SeqCst) {
         return Err("正在安装更新。".into());

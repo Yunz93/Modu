@@ -2,11 +2,13 @@
 
 [English](README.md)
 
-墨牍是一款 macOS 本地 RSS 阅读器。把喜欢的博客和科技资讯订阅到一个地方，按自己的节奏读。
+墨牍是一款支持 macOS 和 Windows 的本地 RSS 阅读器。把喜欢的博客和科技资讯订阅到一个地方，按自己的节奏读。
 
 ![墨牍浅色主题下的三栏阅读界面](docs/images/modu-light.jpg)
 
 ## 下载安装
+
+### macOS
 
 **需要搭载 Apple 芯片的 Mac，系统为 macOS 12 或更高版本。**
 
@@ -19,6 +21,10 @@
 ```
 
 脚本会校验下载的安装包，将应用安装到「应用程序」，并保留原有阅读库。之后可在「设置 → 关于与更新」检查和安装新版。
+
+### Windows
+
+从 [最新正式版](https://github.com/Yunz93/Modu/releases/latest) 下载并运行 x64 安装包。更新时下载新版安装包重新安装。Windows 安装包尚未签名。
 
 ## 特色功能
 
