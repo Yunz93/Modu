@@ -26,4 +26,6 @@ npm run release:manifest
 
 The release directory contains the DMG, app archive, updater signature, checksums, and `latest.json`. Upload all assets before making the release discoverable. Run `npm run release:verify` after publication to check the assets and manifest served by GitHub, then verify an upgrade from the previous release.
 
+For the Windows download, use the installer from Checks for the release source. Publish its digest separately as `SHA256SUMS-windows.txt`. Verify both Windows files after publication.
+
 Updater signatures and macOS code signing serve separate purposes. Production builds exclude the `update-qa` feature.

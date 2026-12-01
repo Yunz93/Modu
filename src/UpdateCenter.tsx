@@ -209,34 +209,57 @@ export function useUpdateCenter(props: Props) {
             })
           }
         />
-        {t("自动检查更新")}<span>{t("仅提示，不自动安装")}</span>
+        {t("自动检查更新")}
       </label>}
-      <div className="update-status-row">
-        <div
-          className="update-status"
-          role={phase === "error" ? "alert" : "status"}
-          aria-live="polite"
-        >
-          <p>{t(message || (supported
-            ? "可随时检查新版本。更新前会保存阅读进度并保留备份。"
-            : status ? "此平台暂不支持应用内更新。" : "正在读取版本信息…"), [update?.version])}</p>
-          {supported && lastChecked && (
-            <small>
-              {t("最近成功检查：{0}", [new Date(lastChecked).toLocaleString(locale)])}
-            </small>
-          )}
-        </div>
-        {supported && !downloading && (
-          <button
-            className="quiet-button update-check"
-            disabled={checking || locked}
-            onClick={() => void check()}
-          >
-            <ArrowClockwiseIcon size={18} />
-            {checking ? t("正在检查…") : t("检查更新")}
-          </button>
+      <div
+        className="update-status"
+        role={phase === "error" ? "alert" : "status"}
+        aria-live="polite"
+      >
+        <p>{t(message || (supported
+          ? "可随时检查新版本。更新前会保存阅读进度并保留备份。"
+          : status ? "此平台暂不支持应用内更新。" : "正在读取版本信息…"), [update?.version])}</p>
+        {supported && lastChecked && (
+          <small>
+            {t("最近成功检查：{0}", [new Date(lastChecked).toLocaleString(locale)])}
+          </small>
         )}
       </div>
+      {supported && (
+        <div className="update-actions">
+          {downloading ? (
+            <>
+              <button className="quiet-button" onClick={() => void cancel()}>
+                {t("取消下载")}
+              </button>
+              <button className="quiet-button" onClick={props.onContinue}>
+                {t("继续阅读")}
+              </button>
+            </>
+          ) : (
+            <>
+              {update && (
+                <button
+                  className="primary-button"
+                  disabled={locked || checking || (phase === "ready" && props.libraryBusy)}
+                  onClick={() => void (phase === "ready" ? install() : download())}
+                >
+                  <DownloadSimpleIcon size={16} aria-hidden="true" />
+                  {label}
+                </button>
+              )}
+              <button
+                className="quiet-button"
+                disabled={checking || locked}
+                onClick={() => void check()}
+              >
+                <ArrowClockwiseIcon size={16} aria-hidden="true" />
+                {checking ? t("正在检查…") : t("检查更新")}
+              </button>
+            </>
+          )}
+        </div>
+      )}
       {update && (
         <section className="release-notes">
           <h3>{t("墨牍")} {update.version}</h3>
@@ -263,29 +286,6 @@ export function useUpdateCenter(props: Props) {
           </p>
         </div>
       )}
-      {(downloading || update) && <div className="update-actions">
-        {downloading ? (
-          <>
-            <button className="quiet-button" onClick={() => void cancel()}>
-              {t("取消下载")}
-            </button>
-            <button className="quiet-button" onClick={props.onContinue}>
-              {t("继续阅读")}
-            </button>
-          </>
-        ) : (
-          <button
-            className="primary-button"
-            disabled={
-              locked || checking || (phase === "ready" && props.libraryBusy)
-            }
-            onClick={() => void (phase === "ready" ? install() : download())}
-          >
-            <DownloadSimpleIcon size={18} />
-            {label}
-          </button>
-        )}
-      </div>}
       {update && phase === "available" && (
         <button
           className="skip-version quiet-button"

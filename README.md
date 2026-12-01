@@ -2,11 +2,13 @@
 
 [简体中文](README.zh-CN.md)
 
-Modu is a local-first RSS reader for macOS. Follow the blogs and tech publications you enjoy, then read them in one place.
+Modu is a local-first RSS reader for macOS and Windows. Follow the blogs and tech publications you enjoy, then read them in one place.
 
 ![Modu's three-pane reader in the light theme](docs/images/modu-light.jpg)
 
 ## Get Modu
+
+### macOS
 
 **Requires an Apple Silicon Mac with macOS 12 or later.**
 
@@ -19,6 +21,10 @@ To install from Terminal, quit any running copy of Modu with ⌘Q and run:
 ```
 
 The script verifies the download and installs the app in Applications. Your reading library stays in place. To update from the app, open **Settings → About & updates**.
+
+### Windows
+
+Download the x64 setup `.exe` from the [latest release](https://github.com/Yunz93/Modu/releases/latest) and run it. To update, download and run the newer installer. The installer is unsigned.
 
 ## Features
 

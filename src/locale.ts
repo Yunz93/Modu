@@ -259,7 +259,6 @@ const english: Record<string, string> = {
   "下载更新": "Download update",
   "版本 {0}": "Version {0}",
   "自动检查更新": "Check for updates automatically",
-  "仅提示，不自动安装": "Notify when updates are available",
   "可随时检查新版本。更新前会保存阅读进度并保留备份。": "Modu saves your reading progress and keeps a backup before updating.",
   "最近成功检查：{0}": "Last successful check · {0}",
   "此版本包含体验改进和问题修复。": "This release includes improvements and bug fixes.",
